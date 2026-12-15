@@ -93,11 +93,11 @@
 <div class="grid-2">
     <div class="card">
         <h3 style="margin-top:0;color:var(--brand-green);">Динамика выручки по дням</h3>
-        <canvas id="revenueChart" height="160"></canvas>
+        <div style="height:250px;position:relative;"><canvas id="revenueChart"></canvas></div>
     </div>
     <div class="card">
         <h3 style="margin-top:0;color:var(--brand-green);">Выручка по каналам продаж</h3>
-        <canvas id="channelChart" height="160"></canvas>
+        <div style="height:250px;position:relative;"><canvas id="channelChart"></canvas></div>
     </div>
 </div>
 
@@ -249,7 +249,7 @@
                     borderRadius: 6
                 }]
             },
-            options: { responsive: true, plugins: { legend: { display: false } } }
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
 
         new Chart(document.getElementById('channelChart'), {
@@ -261,7 +261,7 @@
                     backgroundColor: ['#264F36', '#FF6900', '#3B82F6', '#10B981']
                 }]
             },
-            options: { responsive: true }
+            options: { responsive: true, maintainAspectRatio: false }
         });
     </script>
 }

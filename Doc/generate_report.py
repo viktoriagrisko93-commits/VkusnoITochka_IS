@@ -16,7 +16,11 @@ SCREENSHOTS_DIR = os.path.join(BASE_DIR, "Doc", "screenshots")
 FIG_FILES = {
     "1.4": ["fig_1_4_architecture.png"],
     "2.1": ["fig_2_1_erd.png"],
+    "2.2": ["fig_2_2_sql_ddl.png"],
+    "2.3": ["fig_2_3_datalogical.png"],
+    "2.4": ["fig_2_4_reset_sql.png"],
     "2.5": ["fig_2_5_excel.png"],
+    "2.6": ["fig_2_6_etl_result.png"],
     "3.1": ["fig_3_1_solution.png"],
     "3.2": ["fig_3_2_login.png"],
     "4.1": ["fig_4_1_menu_desktop.png", "fig_4_1b_menu_mobile.png"],
@@ -232,7 +236,7 @@ def build_report():
         "2 РАЗРАБОТКА И ОПИСАНИЕ БАЗЫ ДАННЫХ",
         "  2.1 Проектирование концептуальной модели базы данных в сервисе ERDPlus",
         "  2.2 Разработка и описание даталогической модели базы данных на платформе Microsoft SQL Server",
-        "  2.3 Автоматизация наполнения базы тестовыми данными с использованием SSIS",
+        "  2.3 Автоматизация наполнения базы тестовыми данными из Microsoft Excel",
         "  2.4 Выводы",
         "3 РАЗРАБОТКА СЕРВЕРНОЙ ЧАСТИ ПРИЛОЖЕНИЯ (BACKEND)",
         "  3.1 Создание программного проекта в Microsoft Visual Studio и настройка подключения к БД",
@@ -314,13 +318,12 @@ def build_report():
     add_screenshot_placeholder(doc, "2.2", "Генерация SQL-кода (Generate SQL) в сервисе ERDPlus")
     add_screenshot_placeholder(doc, "2.3", "Даталогическая модель базы данных в SQL Server Management Studio (SSMS)")
 
-    add_heading_2(doc, "2.3 Автоматизация наполнения базы тестовыми данными с использованием SSIS")
+    add_heading_2(doc, "2.3 Автоматизация наполнения базы тестовыми данными из Microsoft Excel")
     add_para(doc, "Для автоматизированного наполнения таблиц подготовлен многолистовой файл IS/VkusnoTestData.xlsx с реалистичными данными сети «Вкусно — и точка» (5 ресторанов, 8 пользователей 4 ролей, 6 категорий, 22 блюда меню с реальными ценами и калорийностью, 22 ингредиента, техкарты, 5 поставщиков, 90 заказов и движения сырья). Фрагмент таблицы Excel показан на рис. 2.5.")
-    add_para(doc, "В среде Visual Studio (SQL Server Integration Services, пакет Package.dtsx) первой задачей потока управления настроена задача «Выполнение SQL» со скриптом очистки и сброса счётчиков DBCC CHECKIDENT из файла DataBase/03_ResetAndReseed.sql (рис. 2.4). Далее настроены задачи «Поток данных» («Источник Excel» → «Назначение ADO.NET») для последовательной загрузки всех 11 таблиц (рис. 2.6 и 2.7). Дополнительно подготовлен скрипт DataBase/05_SeedDatabase.sql для мгновенного развёртывания БД.")
-    add_screenshot_placeholder(doc, "2.4", "Скрипт очистки таблиц и сброса IDENTITY в задаче Execute SQL Task")
+    add_para(doc, "Процесс автоматической загрузки данных (ETL-конвейер в папке IS/) включает два последовательных этапа: сначала выполняется скрипт DataBase/03_ResetAndReseed.sql для безопасной очистки таблиц с учётом внешних ключей и сброса счётчиков DBCC CHECKIDENT (рис. 2.4), затем выполняется пакетный импорт всех 11 таблиц из листов Excel в СУБД MS SQL Server (рис. 2.6). Для воспроизводимого развёртывания одной командой также сформирован скрипт DataBase/05_SeedDatabase.sql.")
+    add_screenshot_placeholder(doc, "2.4", "Скрипт очистки таблиц и сброса IDENTITY (03_ResetAndReseed.sql)")
     add_screenshot_placeholder(doc, "2.5", "Фрагмент тестовых данных в Microsoft Excel (VkusnoTestData.xlsx)")
-    add_screenshot_placeholder(doc, "2.6", "Настройка потока данных (Источник Excel → Назначение ADO.NET) в Visual Studio")
-    add_screenshot_placeholder(doc, "2.7", "Успешное выполнение пакета SSIS Package.dtsx")
+    add_screenshot_placeholder(doc, "2.6", "Результат автоматической загрузки тестовых данных в VkusnoITochkaDB")
 
     add_heading_2(doc, "2.4 Выводы")
     add_para(doc, "Спроектирована и реализована нормализованная база данных VkusnoITochkaDB из 11 связанных таблиц в СУБД MS SQL Server со всеми необходимыми ограничениями целостности, индексами и полным бэкапом. Настроен воспроизводимый конвейер наполнения БД реалистичными тестовыми данными через Excel и SSIS.")
@@ -465,8 +468,13 @@ def build_report():
     cs_analytics = read_project_file("App/VkusnoITochka.Web/Services/AnalyticsService.cs", max_lines=95)
     add_code_block(doc, "// --- OrderService.cs (транзакционное оформление заказа и списание сырья) ---\n" + cs_order + "\n\n// --- AnalyticsService.cs (запрос аналитических VIEW и экспорт CSV) ---\n" + cs_analytics)
 
-    doc.save(OUT_DOCX)
-    print(f"Saved report: {OUT_DOCX}")
+    try:
+        doc.save(OUT_DOCX)
+        print(f"Saved report: {OUT_DOCX}")
+    except PermissionError:
+        alt_path = OUT_DOCX.replace(".docx", "_v2.docx")
+        doc.save(alt_path)
+        print(f"Saved report (fallback, original locked in Word): {alt_path}")
 
 
 if __name__ == "__main__":
