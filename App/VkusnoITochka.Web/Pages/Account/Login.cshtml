@@ -1,0 +1,38 @@
+@page
+@model VkusnoITochka.Web.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Вход в систему";
+}
+
+<div class="card" style="max-width:480px;margin:2rem auto;">
+    <h2 style="margin-top:0;color:var(--brand-green);">Вход в систему</h2>
+    <p style="color:var(--text-muted);font-size:0.9rem;">
+        Авторизуйтесь для оформления заказов, работы кассира, управления складом или просмотра аналитики.
+    </p>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-error">@Model.ErrorMessage</div>
+    }
+
+    <form method="post">
+        <div style="margin-bottom:0.85rem;">
+            <label asp-for="Login">Логин</label>
+            <input asp-for="Login" type="text" required placeholder="Например: client1" />
+        </div>
+        <div style="margin-bottom:1rem;">
+            <label asp-for="Password">Пароль</label>
+            <input asp-for="Password" type="password" required placeholder="Пароль (123456)" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Войти</button>
+    </form>
+
+    <hr style="margin:1.25rem 0;border:none;border-top:1px solid var(--border-color);" />
+    <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:0.5rem;">Быстрый демо-вход (пароль <code>123456</code>):</div>
+    <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+        <form method="post" asp-page-handler="Demo"><input type="hidden" name="login" value="client1" /><button class="btn btn-outline btn-sm" type="submit">Клиент (client1)</button></form>
+        <form method="post" asp-page-handler="Demo"><input type="hidden" name="login" value="cashier1" /><button class="btn btn-outline btn-sm" type="submit">Кассир (cashier1)</button></form>
+        <form method="post" asp-page-handler="Demo"><input type="hidden" name="login" value="manager1" /><button class="btn btn-outline btn-sm" type="submit">Менеджер (manager1)</button></form>
+        <form method="post" asp-page-handler="Demo"><input type="hidden" name="login" value="analyst1" /><button class="btn btn-outline btn-sm" type="submit">Аналитик (analyst1)</button></form>
+    </div>
+</div>

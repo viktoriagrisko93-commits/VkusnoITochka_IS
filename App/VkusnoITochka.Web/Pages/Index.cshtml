@@ -1,0 +1,61 @@
+﻿@page
+@model VkusnoITochka.Web.Pages.IndexModel
+@{
+    ViewData["Title"] = "Меню";
+}
+
+<div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+    <div>
+        <h1 style="margin:0 0 0.3rem 0;color:var(--brand-green);font-size:1.55rem;">Меню «Вкусно — и точка»</h1>
+        <div style="color:var(--text-muted);font-size:0.9rem;">Выберите ресторан, добавьте блюда в корзину и оформите заказ.</div>
+    </div>
+
+    <form method="post" asp-page-handler="SelectRestaurant" style="display:flex;align-items:center;gap:0.6rem;">
+        <select name="restaurantId" onchange="this.form.submit()" style="min-width:280px;">
+            @foreach (var r in Model.Restaurants)
+            {
+                <option value="@r.RestaurantId" selected="@(r.RestaurantId == Model.SelectedRestaurantId)">
+                    @r.Name (@r.City)
+                </option>
+            }
+        </select>
+    </form>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="alert alert-success">@Model.StatusMessage</div>
+}
+
+<div class="tabs">
+    <a class="tab-btn @(Model.CategoryId is null ? "active" : "")" asp-page="/Index">Все блюда</a>
+    @foreach (var cat in Model.Categories)
+    {
+        <a class="tab-btn @(Model.CategoryId == cat.CategoryId ? "active" : "")"
+           asp-page="/Index" asp-route-categoryId="@cat.CategoryId">@cat.CategoryName</a>
+    }
+</div>
+
+<div class="grid-menu">
+    @foreach (var item in Model.MenuItems)
+    {
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;margin-bottom:0;">
+            <div>
+                <div style="display:flex;justify-content:space-between;align-items:start;gap:0.5rem;margin-bottom:0.4rem;">
+                    <span class="badge badge-info">@item.CategoryName</span>
+                    <span style="font-size:0.8rem;color:var(--text-muted);">@item.Calories ккал</span>
+                </div>
+                <h3 style="margin:0.35rem 0;font-size:1.1rem;">@item.ItemName</h3>
+                <p style="color:var(--text-muted);font-size:0.86rem;line-height:1.4;margin:0 0 1rem 0;">@item.Description</p>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:0.75rem;border-top:1px solid var(--border-color);">
+                <strong style="font-size:1.15rem;color:var(--brand-green);">@item.Price.ToString("N0") ₽</strong>
+                <form method="post" asp-page-handler="AddToCart">
+                    <input type="hidden" name="menuItemId" value="@item.MenuItemId" />
+                    <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                    <button type="submit" class="btn btn-primary btn-sm">В корзину</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

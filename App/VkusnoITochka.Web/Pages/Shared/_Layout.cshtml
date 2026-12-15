@@ -1,0 +1,73 @@
+﻿@inject IConfiguration Config
+@using VkusnoITochka.Web.Services
+@{
+    var appVer = Config["AppMeta:Version"] ?? "1.26.12.15";
+    var org = Config["AppMeta:Organization"] ?? "Кафедра ТИМ УрФУ";
+    var cartCount = Context.Session.GetCart().Sum(c => c.Quantity);
+    var isAuth = User.Identity?.IsAuthenticated ?? false;
+    var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "";
+    var fullName = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? "";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Вкусно — и точка ИС</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" asp-page="/Index">
+                <span class="brand-dot"></span>
+                <span>Вкусно — и точка <small style="font-weight:400;opacity:.85;">(v.@appVer)</small></span>
+            </a>
+
+            <nav class="nav-links">
+                <a asp-page="/Index">Меню</a>
+                <a asp-page="/Cart">Корзина (@cartCount)</a>
+                @if (isAuth)
+                {
+                    <a asp-page="/MyOrders">Мои заказы</a>
+                }
+                @if (role is "Cashier" or "Manager")
+                {
+                    <a asp-page="/Cashier/Orders">Табло кассира</a>
+                }
+                @if (role == "Manager")
+                {
+                    <a asp-page="/Manager/Index">Управление (Менеджер)</a>
+                }
+                @if (role is "Analyst" or "Manager")
+                {
+                    <a asp-page="/Analytics/Index">Аналитика и отчёты</a>
+                }
+            </nav>
+
+            <div class="user-box">
+                @if (isAuth)
+                {
+                    <span>@fullName</span>
+                    <span class="role-pill">@role</span>
+                    <a class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,.4);" asp-page="/Account/Logout">Выход</a>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-sm" asp-page="/Account/Login">Войти</a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main class="container-main">
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        ИС сети ресторанов «Вкусно — и точка» &bull; Версия @appVer &bull; @org
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

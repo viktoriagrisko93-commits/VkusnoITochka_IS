@@ -1,0 +1,267 @@
+@page
+@model VkusnoITochka.Web.Pages.Analytics.IndexModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Аналитика и отчёты";
+    var totalRevenue = Model.SalesRows.Sum(r => r.TotalRevenue);
+    var totalOrders = Model.SalesRows.Sum(r => r.OrdersCount);
+    var avgCheck = totalOrders > 0 ? totalRevenue / totalOrders : 0m;
+    var critCount = Model.CriticalStockRows.Count(c => c.StockStatus == "Критично");
+
+    var byDate = Model.SalesRows
+        .GroupBy(r => r.SaleDate.ToString("dd.MM"))
+        .OrderBy(g => g.Min(x => x.SaleDate))
+        .Select(g => new { Date = g.Key, Revenue = g.Sum(x => x.TotalRevenue) })
+        .ToList();
+
+    var byChannel = Model.SalesRows
+        .GroupBy(r => r.OrderChannel)
+        .Select(g => new { Channel = g.Key, Revenue = g.Sum(x => x.TotalRevenue) })
+        .ToList();
+}
+
+<div class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem;">
+        <div>
+            <h1 style="margin:0;color:var(--brand-green);font-size:1.5rem;">Аналитический модуль и веб-отчёты (Роль №5)</h1>
+            <div style="color:var(--text-muted);font-size:0.9rem;">Данные формируются на основе SQL-представлений (<code>VIEW</code>) MS SQL Server.</div>
+        </div>
+        <a class="btn btn-green"
+           asp-page-handler="ExportCsv"
+           asp-route-dateFrom="@Model.DateFrom?.ToString("yyyy-MM-dd")"
+           asp-route-dateTo="@Model.DateTo?.ToString("yyyy-MM-dd")"
+           asp-route-restaurantId="@Model.RestaurantId"
+           asp-route-channel="@Model.Channel">
+            Экспорт в Excel (CSV)
+        </a>
+    </div>
+
+    <form method="get" class="form-grid">
+        <div>
+            <label asp-for="DateFrom">Дата с</label>
+            <input asp-for="DateFrom" type="date" />
+        </div>
+        <div>
+            <label asp-for="DateTo">Дата по</label>
+            <input asp-for="DateTo" type="date" />
+        </div>
+        <div>
+            <label asp-for="RestaurantId">Ресторан</label>
+            <select asp-for="RestaurantId">
+                <option value="">Все рестораны</option>
+                @foreach (var r in Model.Restaurants)
+                {
+                    <option value="@r.RestaurantId">@r.Name</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label asp-for="Channel">Канал продаж</label>
+            <select asp-for="Channel">
+                <option value="">Все каналы</option>
+                <option value="В зале">В зале</option>
+                <option value="Навынос">Навынос</option>
+                <option value="Авто">Авто</option>
+                <option value="Доставка">Доставка</option>
+            </select>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Применить фильтры</button>
+        </div>
+    </form>
+</div>
+
+<div class="grid-kpi">
+    <div class="kpi-card">
+        <div class="kpi-label">Выручка за период</div>
+        <div class="kpi-value">@totalRevenue.ToString("N2") ₽</div>
+    </div>
+    <div class="kpi-card orange">
+        <div class="kpi-label">Количество заказов</div>
+        <div class="kpi-value">@totalOrders</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Средний чек</div>
+        <div class="kpi-value">@avgCheck.ToString("N2") ₽</div>
+    </div>
+    <div class="kpi-card danger">
+        <div class="kpi-label">Критичные остатки сырья</div>
+        <div class="kpi-value">@critCount</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3 style="margin-top:0;color:var(--brand-green);">Динамика выручки по дням</h3>
+        <canvas id="revenueChart" height="160"></canvas>
+    </div>
+    <div class="card">
+        <h3 style="margin-top:0;color:var(--brand-green);">Выручка по каналам продаж</h3>
+        <canvas id="channelChart" height="160"></canvas>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-top:0;color:var(--brand-green);">1. Выручка по датам, ресторанам и каналам (<code>vw_SalesAnalytics</code>)</h3>
+    <div class="table-wrap" style="max-height:340px;overflow-y:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Ресторан</th>
+                    <th>Канал</th>
+                    <th>Оплата</th>
+                    <th>Заказов</th>
+                    <th>Выручка</th>
+                    <th>Ср. чек</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.SalesRows)
+                {
+                    <tr>
+                        <td>@s.SaleDate.ToString("dd.MM.yyyy")</td>
+                        <td>@s.RestaurantName</td>
+                        <td>@s.OrderChannel</td>
+                        <td>@s.PaymentMethod</td>
+                        <td>@s.OrdersCount</td>
+                        <td><strong>@s.TotalRevenue.ToString("N2") ₽</strong></td>
+                        <td>@s.AvgCheck.ToString("N2") ₽</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-top:0;color:var(--brand-green);">2. Популярность блюд и маржинальность (<code>vw_MenuPopularityAndMargin</code>)</h3>
+    <div class="table-wrap" style="max-height:340px;overflow-y:auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Блюдо</th>
+                    <th>Категория</th>
+                    <th>Цена</th>
+                    <th>Себест. сырья</th>
+                    <th>Порций</th>
+                    <th>Выручка</th>
+                    <th>Валовая маржа</th>
+                    <th>Food Cost %</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.PopularityRows)
+                {
+                    <tr>
+                        <td><strong>@m.ItemName</strong></td>
+                        <td>@m.CategoryName</td>
+                        <td>@m.Price.ToString("N0") ₽</td>
+                        <td>@m.PortionCost.ToString("N2") ₽</td>
+                        <td>@m.PortionsSold</td>
+                        <td>@m.Revenue.ToString("N2") ₽</td>
+                        <td><strong>@m.GrossMargin.ToString("N2") ₽</strong></td>
+                        <td>@m.FoodCostPercent.ToString("N1")%</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3 style="margin-top:0;color:var(--brand-green);">3. Критические остатки (<code>vw_CriticalStockAlerts</code>)</h3>
+        <div class="table-wrap" style="max-height:320px;overflow-y:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ресторан</th>
+                        <th>Ингредиент</th>
+                        <th>Остаток</th>
+                        <th>Мин.</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.CriticalStockRows.Where(x => x.StockStatus != "Норма"))
+                    {
+                        var b = c.StockStatus == "Критично" ? "badge-crit" : "badge-warn";
+                        <tr>
+                            <td>@c.RestaurantName</td>
+                            <td>@c.IngredientName</td>
+                            <td>@c.CurrentQuantity.ToString("N1") @c.Unit</td>
+                            <td>@c.MinStockLevel.ToString("N1") @c.Unit</td>
+                            <td><span class="badge @b">@c.StockStatus</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;color:var(--brand-green);">4. Движение сырья (<code>vw_IngredientMovementSummary</code>)</h3>
+        <div class="table-wrap" style="max-height:320px;overflow-y:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ресторан</th>
+                        <th>Ингредиент</th>
+                        <th>Поставка</th>
+                        <th>Расход (заказы)</th>
+                        <th>Списание</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var mv in Model.MovementRows.Take(35))
+                    {
+                        <tr>
+                            <td>@mv.RestaurantName</td>
+                            <td>@mv.IngredientName</td>
+                            <td>@mv.SuppliedQty.ToString("N0") @mv.Unit</td>
+                            <td>@mv.OrderUsedQty.ToString("N0") @mv.Unit</td>
+                            <td>@mv.WriteOffQty.ToString("N0") @mv.Unit</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        const dateLabels = @Html.Raw(JsonSerializer.Serialize(byDate.Select(x => x.Date)));
+        const dateValues = @Html.Raw(JsonSerializer.Serialize(byDate.Select(x => x.Revenue)));
+        const channelLabels = @Html.Raw(JsonSerializer.Serialize(byChannel.Select(x => x.Channel)));
+        const channelValues = @Html.Raw(JsonSerializer.Serialize(byChannel.Select(x => x.Revenue)));
+
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'bar',
+            data: {
+                labels: dateLabels,
+                datasets: [{
+                    label: 'Выручка, ₽',
+                    data: dateValues,
+                    backgroundColor: '#264F36',
+                    borderRadius: 6
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+
+        new Chart(document.getElementById('channelChart'), {
+            type: 'doughnut',
+            data: {
+                labels: channelLabels,
+                datasets: [{
+                    data: channelValues,
+                    backgroundColor: ['#264F36', '#FF6900', '#3B82F6', '#10B981']
+                }]
+            },
+            options: { responsive: true }
+        });
+    </script>
+}

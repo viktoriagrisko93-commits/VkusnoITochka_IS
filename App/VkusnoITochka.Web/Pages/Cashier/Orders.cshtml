@@ -1,0 +1,79 @@
+@page
+@model VkusnoITochka.Web.Pages.Cashier.OrdersModel
+@{
+    ViewData["Title"] = "Табло кассира";
+}
+
+<div class="card">
+    <h1 style="margin-top:0;color:var(--brand-green);font-size:1.5rem;">Табло заказов ресторана (Кассир)</h1>
+    <p style="color:var(--text-muted);font-size:0.9rem;">Управление статусами текущих заказов: Новый &rarr; Готовится &rarr; Готов к выдаче &rarr; Выдан.</p>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-success">@Model.Message</div>
+    }
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Время</th>
+                    <th>Ресторан / Гость</th>
+                    <th>Канал</th>
+                    <th>Состав</th>
+                    <th>Сумма</th>
+                    <th>Статус</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model.Orders)
+                {
+                    var badgeClass = o.Status switch
+                    {
+                        "Выдан" => "badge-ok",
+                        "Отменён" => "badge-crit",
+                        "Готов к выдаче" => "badge-warn",
+                        _ => "badge-info"
+                    };
+                    <tr>
+                        <td><strong>#@o.OrderId</strong></td>
+                        <td>@o.OrderDateTime.ToString("dd.MM HH:mm")</td>
+                        <td>@o.RestaurantName <br /><small style="color:var(--text-muted);">@o.CustomerName</small></td>
+                        <td>@o.OrderChannel</td>
+                        <td>
+                            @foreach (var line in o.Items)
+                            {
+                                <div>@line.ItemName &times; @line.Quantity</div>
+                            }
+                        </td>
+                        <td><strong>@o.TotalAmount.ToString("N0") ₽</strong></td>
+                        <td><span class="badge @badgeClass">@o.Status</span></td>
+                        <td>
+                            <form method="post" asp-page-handler="ChangeStatus" style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+                                <input type="hidden" name="orderId" value="@o.OrderId" />
+                                @if (o.Status == "Новый")
+                                {
+                                    <button class="btn btn-primary btn-sm" type="submit" name="status" value="Готовится">В работу</button>
+                                }
+                                @if (o.Status == "Готовится")
+                                {
+                                    <button class="btn btn-green btn-sm" type="submit" name="status" value="Готов к выдаче">Готов</button>
+                                }
+                                @if (o.Status == "Готов к выдаче")
+                                {
+                                    <button class="btn btn-green btn-sm" type="submit" name="status" value="Выдан">Выдан</button>
+                                }
+                                @if (o.Status is "Новый" or "Готовится")
+                                {
+                                    <button class="btn btn-danger btn-sm" type="submit" name="status" value="Отменён">Отменить</button>
+                                }
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

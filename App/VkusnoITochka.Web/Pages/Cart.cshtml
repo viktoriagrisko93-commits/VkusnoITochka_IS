@@ -1,0 +1,115 @@
+@page
+@model VkusnoITochka.Web.Pages.CartModel
+@{
+    ViewData["Title"] = "Корзина и оформление заказа";
+}
+
+<div class="card">
+    <h1 style="margin-top:0;color:var(--brand-green);font-size:1.5rem;">Корзина заказа</h1>
+
+    @if (!string.IsNullOrEmpty(Model.ResultMessage))
+    {
+        <div class="alert @(Model.IsSuccess ? "alert-success" : "alert-error")">
+            @Model.ResultMessage
+        </div>
+    }
+
+    @if (Model.LowStockWarnings.Count > 0)
+    {
+        <div class="alert alert-warn">
+            <strong>Внимание (низкий остаток после списания):</strong>
+            @string.Join(", ", Model.LowStockWarnings)
+        </div>
+    }
+
+    @if (Model.CartItems.Count == 0)
+    {
+        <p style="color:var(--text-muted);">Корзина пока пуста.</p>
+        <a class="btn btn-green" asp-page="/Index">Перейти в меню</a>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Блюдо</th>
+                        <th>Цена</th>
+                        <th>Кол-во</th>
+                        <th>Сумма</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.CartItems)
+                    {
+                        <tr>
+                            <td><strong>@c.ItemName</strong></td>
+                            <td>@c.Price.ToString("N2") ₽</td>
+                            <td>
+                                <form method="post" asp-page-handler="ChangeQty" style="display:inline-flex;gap:0.35rem;align-items:center;">
+                                    <input type="hidden" name="menuItemId" value="@c.MenuItemId" />
+                                    <button class="btn btn-outline btn-sm" type="submit" name="delta" value="-1">-</button>
+                                    <span>@c.Quantity</span>
+                                    <button class="btn btn-outline btn-sm" type="submit" name="delta" value="1">+</button>
+                                </form>
+                            </td>
+                            <td><strong>@c.LineTotal.ToString("N2") ₽</strong></td>
+                            <td>
+                                <form method="post" asp-page-handler="Remove">
+                                    <input type="hidden" name="menuItemId" value="@c.MenuItemId" />
+                                    <button class="btn btn-outline btn-sm" type="submit">Удалить</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align:right;font-size:1.25rem;font-weight:700;margin:1rem 0;color:var(--brand-green);">
+            Итого: @Model.CartItems.Sum(x => x.LineTotal).ToString("N2") ₽
+        </div>
+
+        @if (!(User.Identity?.IsAuthenticated ?? false))
+        {
+            <div class="alert alert-warn">
+                Для оформления заказа необходимо <a asp-page="/Account/Login">войти в систему</a> (например, под демо-клиентом <code>client1</code>).
+            </div>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Checkout" class="form-grid" style="margin-top:1rem;">
+                <div>
+                    <label asp-for="RestaurantId">Ресторан</label>
+                    <select asp-for="RestaurantId">
+                        @foreach (var r in Model.Restaurants)
+                        {
+                            <option value="@r.RestaurantId">@r.Name (@r.City)</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label asp-for="OrderChannel">Канал заказа</label>
+                    <select asp-for="OrderChannel">
+                        <option value="В зале">В зале</option>
+                        <option value="Навынос">Навынос</option>
+                        <option value="Авто">Авто</option>
+                        <option value="Доставка">Доставка</option>
+                    </select>
+                </div>
+                <div>
+                    <label asp-for="PaymentMethod">Способ оплаты</label>
+                    <select asp-for="PaymentMethod">
+                        <option value="Банковская карта">Банковская карта</option>
+                        <option value="СБП">СБП</option>
+                        <option value="Наличные">Наличные</option>
+                    </select>
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Оформить заказ</button>
+                </div>
+            </form>
+        }
+    }
+</div>

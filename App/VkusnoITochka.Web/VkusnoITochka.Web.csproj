@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>1.26.12.15</Version>
+    <AssemblyVersion>1.26.12.15</AssemblyVersion>
+    <FileVersion>1.26.12.15</FileVersion>
+    <Company>Кафедра ТИМ УрФУ</Company>
+    <Product>ИС сети ресторанов «Вкусно — и точка»</Product>
+    <Description>Учебная информационная система управления меню, заказами, остатками ингредиентов и отчётностью</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+  </ItemGroup>
+
+</Project>

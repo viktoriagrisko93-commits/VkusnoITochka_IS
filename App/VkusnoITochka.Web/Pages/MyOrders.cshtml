@@ -1,0 +1,59 @@
+@page
+@model VkusnoITochka.Web.Pages.MyOrdersModel
+@{
+    ViewData["Title"] = "Мои заказы";
+}
+
+<div class="card">
+    <h1 style="margin-top:0;color:var(--brand-green);font-size:1.5rem;">История моих заказов</h1>
+
+    @if (Model.Orders.Count == 0)
+    {
+        <p style="color:var(--text-muted);">У вас пока нет оформленных заказов.</p>
+        <a class="btn btn-green" asp-page="/Index">Перейти в меню</a>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>№</th>
+                        <th>Дата и время</th>
+                        <th>Ресторан</th>
+                        <th>Канал / Оплата</th>
+                        <th>Состав</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model.Orders)
+                    {
+                        var badgeClass = o.Status switch
+                        {
+                            "Выдан" => "badge-ok",
+                            "Отменён" => "badge-crit",
+                            "Готов к выдаче" => "badge-warn",
+                            _ => "badge-info"
+                        };
+                        <tr>
+                            <td><strong>#@o.OrderId</strong></td>
+                            <td>@o.OrderDateTime.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@o.RestaurantName</td>
+                            <td>@o.OrderChannel <br /><small style="color:var(--text-muted);">@o.PaymentMethod</small></td>
+                            <td>
+                                @foreach (var line in o.Items)
+                                {
+                                    <div>@line.ItemName &times; @line.Quantity</div>
+                                }
+                            </td>
+                            <td><strong>@o.TotalAmount.ToString("N2") ₽</strong></td>
+                            <td><span class="badge @badgeClass">@o.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
