@@ -1,0 +1,74 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\\u043A\u0430\u0440\u0430\u0431\u0430\u0441\\Desktop\\tguh\\DataBase\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\\u043A\u0430\u0440\u0430\u0431\u0430\u0441\\Desktop\\tguh\\DataBase\\05_SeedDatabase.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:05_SeedDatabase.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\\u043A\u0430\u0440\u0430\u0431\u0430\u0441\\Desktop\\tguh\\DataBase\\02_CreateAnalyticsViews.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:02_CreateAnalyticsViews.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\\u043A\u0430\u0440\u0430\u0431\u0430\u0441\\Desktop\\tguh\\DataBase\\01_CreateDatabaseAndTables.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:01_CreateDatabaseAndTables.sql||{B5A506EB-11BE-4782-9A18-21265C2CA0B4}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "05_SeedDatabase.sql - \u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F",
+              "DocumentMoniker": "C:\\Users\\\u043A\u0430\u0440\u0430\u0431\u0430\u0441\\Desktop\\tguh\\DataBase\\05_SeedDatabase.sql",
+              "RelativeDocumentMoniker": "05_SeedDatabase.sql",
+              "ToolTip": "C:\\Users\\\u043A\u0430\u0440\u0430\u0431\u0430\u0441\\Desktop\\tguh\\DataBase\\05_SeedDatabase.sql - \u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F",
+              "RelativeToolTip": "05_SeedDatabase.sql - \u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAACAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-12-16T20:05:16.947Z",
+              "EditorCaption": " - \u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "02_CreateAnalyticsViews.sql - \u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F",
+              "DocumentMoniker": "C:\\Users\\\u043A\u0430\u0440\u0430\u0431\u0430\u0441\\Desktop\\tguh\\DataBase\\02_CreateAnalyticsViews.sql",
+              "RelativeDocumentMoniker": "02_CreateAnalyticsViews.sql",
+              "ToolTip": "C:\\Users\\\u043A\u0430\u0440\u0430\u0431\u0430\u0441\\Desktop\\tguh\\DataBase\\02_CreateAnalyticsViews.sql - \u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F",
+              "RelativeToolTip": "02_CreateAnalyticsViews.sql - \u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-12-16T20:04:56.724Z",
+              "EditorCaption": " - \u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "01_CreateDatabaseAndTables.sql - \u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F",
+              "DocumentMoniker": "C:\\Users\\\u043A\u0430\u0440\u0430\u0431\u0430\u0441\\Desktop\\tguh\\DataBase\\01_CreateDatabaseAndTables.sql",
+              "RelativeDocumentMoniker": "01_CreateDatabaseAndTables.sql",
+              "ToolTip": "C:\\Users\\\u043A\u0430\u0440\u0430\u0431\u0430\u0441\\Desktop\\tguh\\DataBase\\01_CreateDatabaseAndTables.sql - \u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F",
+              "RelativeToolTip": "01_CreateDatabaseAndTables.sql - \u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F",
+              "ViewState": "AgIAANgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000826|",
+              "WhenOpened": "2026-12-16T20:04:39.516Z",
+              "EditorCaption": " - \u043D\u0435\u0442 \u0441\u043E\u0435\u0434\u0438\u043D\u0435\u043D\u0438\u044F",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
